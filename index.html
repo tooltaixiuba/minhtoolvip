@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LC79 TOOL ULTRA MINI</title>
+
+<style>
+body, html {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: sans-serif;
+}
+
+.wrapper { position: relative; width: 100vw; height: 100vh; }
+.game-frame { width: 100%; height: 100%; border: none; }
+
+/* TOOL MINI */
+.tool-overlay {
+    position: absolute;
+    top: 120px; left: 10px;
+    z-index: 9999;
+    width: 150px;
+    background: linear-gradient(180deg, #ffd700, #a57c00);
+    border: 1.5px solid #fff;
+    border-radius: 12px;
+    padding: 5px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    touch-action: none;
+}
+
+.drag-handle {
+    background: rgba(0,0,0,0.5);
+    margin: -5px -5px 5px -5px;
+    padding: 4px;
+    border-radius: 10px 10px 0 0;
+    cursor: move;
+    color: #fff;
+    font-size: 8px;
+    font-weight: bold;
+}
+
+#phien-id {
+    color: #0f0;
+    font-weight: bold;
+    background: #000;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.light {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: rgba(255,255,255,0.1);
+    margin: 2px auto;
+}
+
+@keyframes nhay {
+    0% { transform: scale(1); box-shadow: 0 0 5px currentColor; }
+    50% { transform: scale(1.1); box-shadow: 0 0 20px currentColor; }
+    100% { transform: scale(1); box-shadow: 0 0 5px currentColor; }
+}
+.active { animation: nhay 0.7s infinite; }
+
+.label {
+    color: #000;
+    font-size: 11px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+    <iframe class="game-frame" src="https://lc79b.bet"></iframe>
+
+    <div class="tool-overlay" id="myTool">
+        <div class="drag-handle" id="dragHandle">LC79 MD5 TOOL</div>
+
+        <div style="font-size:10px;font-weight:bold;margin-bottom:5px;">
+            PHIÊN TIẾP THEO<br>
+            <span id="phien-id">...</span>
+        </div>
+
+        <div style="display:flex;justify-content:space-around;">
+            <div>
+                <div class="label">TÀI</div>
+                <div id="tai" class="light"></div>
+            </div>
+            <div>
+                <div class="label">XỈU</div>
+                <div id="xiu" class="light"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* KÉO TOOL */
+const tool = document.getElementById("myTool");
+const handle = document.getElementById("dragHandle");
+let drag = false, ox, oy;
+
+handle.onpointerdown = e => {
+    drag = true;
+    ox = e.clientX - tool.offsetLeft;
+    oy = e.clientY - tool.offsetTop;
+    handle.setPointerCapture(e.pointerId);
+};
+handle.onpointermove = e => {
+    if (!drag) return;
+    tool.style.left = (e.clientX - ox) + "px";
+    tool.style.top = (e.clientY - oy) + "px";
+};
+handle.onpointerup = () => drag = false;
+
+/* API ƯU TIÊN */
+const API_LIST = [
+    "https://lc79md5-lun8.onrender.com/lc79/md5",
+    "https://lc79md5-lun8.onrender.com/lc79md5"
+];
+
+async function fetchData() {
+    for (let api of API_LIST) {
+        try {
+            const url = "https://api.allorigins.win/get?url=" + encodeURIComponent(api + "?t=" + Date.now());
+            const res = await fetch(url);
+            const wrap = await res.json();
+            return JSON.parse(wrap.contents);
+        } catch (e) {}
+    }
+    return null;
+}
+
+async function updateTool() {
+    const data = await fetchData();
+    if (!data) return;
+
+    const tai = document.getElementById("tai");
+    const xiu = document.getElementById("xiu");
+
+    tai.classList.remove("active");
+    xiu.classList.remove("active");
+    tai.style.background = "rgba(255,255,255,0.1)";
+    xiu.style.background = "rgba(255,255,255,0.1)";
+
+    /* PHIÊN CHẠY TRƯỚC 1 */
+    let phien = data.phien || data.phien_hien_tai || 0;
+    let nextPhien = parseInt(phien) + 1;
+    document.getElementById("phien-id").innerText = nextPhien;
+
+    const duDoan = String(data.du_doan || data.prediction || "").toLowerCase();
+
+    if (duDoan.includes("tai") || duDoan.includes("tài")) {
+        tai.style.background = "#00ff00";
+        tai.style.color = "#00ff00";
+        tai.classList.add("active");
+    } else if (duDoan.includes("xiu") || duDoan.includes("xỉu")) {
+        xiu.style.background = "#ff0000";
+        xiu.style.color = "#ff0000";
+        xiu.classList.add("active");
+    }
+}
+
+/* CHẠY LUÔN KHI MỞ FILE */
+updateTool();
+setInterval(updateTool, 3000);
+</script>
+</body>
+</html>
